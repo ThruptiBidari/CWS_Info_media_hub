@@ -1,4 +1,3 @@
-
 """
 CWS Media & Information Hub
 File: information.py
@@ -17,7 +16,6 @@ from app.api.dependencies import (
 )
 
 from app.services.information_service import InformationService
-from app.services.fact_lookup_service import FactLookupService
 
 
 router = APIRouter(
@@ -32,78 +30,126 @@ router = APIRouter(
 
 @router.get("/documents")
 def get_documents(
-    db: Session = Depends(get_db),
-    current_user=Depends(get_current_active_user)
+    skip: int = Query(0, ge=0),
+    limit: int = Query(20, ge=1, le=100),
+    current_user=Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
+
     service = InformationService(db)
-    return service.get_documents()
+
+    return service.get_documents(
+        user=current_user,
+        skip=skip,
+        limit=limit
+    )
 
 
 # --------------------------------------------------
-# SEARCH INFORMATION
+# SEARCH DOCUMENTS
 # --------------------------------------------------
 
 @router.get("/search")
 def search_information(
     query: str = Query(..., min_length=1),
-    db: Session = Depends(get_db),
-    current_user=Depends(get_current_active_user)
+    category: Optional[str] = None,
+    verification_status: Optional[str] = None,
+    current_user=Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
+
     service = InformationService(db)
-    return service.search_information(query)
+
+    return service.search_information(
+
+        user=current_user,
+
+        query=query,
+
+        category=category,
+
+        verification_status=verification_status
+
+    )
 
 
 # --------------------------------------------------
-# ASK QUESTION
+# ASK A QUESTION ABOUT DOCUMENTS
 # --------------------------------------------------
 
 @router.post("/ask")
-def ask_question(
-    question: str = Query(..., min_length=1),
-    db: Session = Depends(get_db),
-    current_user=Depends(get_current_active_user)
+def ask_information_question(
+    question: str,
+    current_user=Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
+
+    if not question.strip():
+
+        raise HTTPException(
+            status_code=400,
+            detail="Question cannot be empty."
+        )
+
     service = InformationService(db)
-    return service.answer_question(question)
+
+    return service.answer_question(
+
+        user=current_user,
+
+        question=question
+
+    )
 
 
 # --------------------------------------------------
-# GET DOCUMENT BY ID
+# GET DOCUMENT DETAILS
 # --------------------------------------------------
 
 @router.get("/documents/{document_id}")
-def get_document(
-    document_id: int,
-    db: Session = Depends(get_db),
-    current_user=Depends(get_current_active_user)
+def get_document_details(
+    document_id: str,
+    current_user=Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
+
     service = InformationService(db)
-    return service.get_document_by_id(document_id)
+
+    document = service.get_document_by_id(
+
+        document_id=document_id,
+
+        user=current_user
+
+    )
+
+    if not document:
+
+        raise HTTPException(
+            status_code=404,
+            detail="Document not found or access denied."
+        )
+
+    return document
 
 
 # --------------------------------------------------
-# GET DOCUMENT VERSIONS
+# GET DOCUMENT VERSION HISTORY
 # --------------------------------------------------
 
 @router.get("/documents/{document_id}/versions")
 def get_document_versions(
-    document_id: int,
-    db: Session = Depends(get_db),
-    current_user=Depends(get_current_active_user)
+    document_id: str,
+    current_user=Depends(get_current_active_user),
+    db: Session = Depends(get_db)
 ):
+
     service = InformationService(db)
-    return service.get_document_versions(document_id)
 
+    return service.get_document_versions(
 
-# --------------------------------------------------
-# FACT LOOKUP - APPROVED DOCUMENTS
-# --------------------------------------------------
+        document_id=document_id,
 
-@router.get("/fact-lookup")
-def fact_lookup_endpoint(
-    query: str = Query(..., min_length=1),
-    db: Session = Depends(get_db),
-    current_user=Depends(get_current_active_user)
-):
-    service = FactLookupService(db)
-    return service.lookup(query)
+        user=current_user
+
+    )
