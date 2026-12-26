@@ -8,6 +8,7 @@ def fact_lookup(query, documents):
             "sources": []
         }
 
+    # Only retrieve approved and verified documents
     approved_docs = [
         doc for doc in documents
         if doc.get("is_verified") is True
@@ -27,12 +28,20 @@ def fact_lookup(query, documents):
     results = []
 
     for doc in approved_docs:
-        content_words = set(
-            re.findall(r"\w+", doc["content"].lower())
-        )
+        # Split document into individual sentences
+        sentences = re.split(r'(?<=[.!?])\s+', doc["content"])
 
-        if query_words.issubset(content_words):
-            results.append(doc)
+        for sentence in sentences:
+            sentence_words = set(
+                re.findall(r"\w+", sentence.lower())
+            )
+
+            # Return only sentences containing all query words
+            if query_words.issubset(sentence_words):
+                results.append({
+                    "answer": sentence.strip(),
+                    "source": doc["source"]
+                })
 
     if not results:
         return {
@@ -41,6 +50,8 @@ def fact_lookup(query, documents):
         }
 
     return {
-        "answer": results[0]["content"],
-        "sources": [doc["source"] for doc in results]
+        "answer": " ".join(item["answer"] for item in results),
+        "sources": list(dict.fromkeys(
+            item["source"] for item in results
+        ))
     }
