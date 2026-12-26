@@ -1,4 +1,3 @@
-
 import re
 
 
@@ -43,7 +42,5 @@ def fact_lookup(query, documents):
 
     return {
         "answer": results[0]["content"],
-        "sources": [
-            doc["source"] for doc in results
-        ]
+        "sources": [doc["source"] for doc in results]
     }
