@@ -1,49 +1,50 @@
-**
+
 # Fact Lookup Search Examples
 
 ## 1. Approved Document Search
 
-Query:
-Wild Seve
+Query: Wild Seve
 
 Expected Result:
 Wild Seve is a CWS initiative supporting communities affected by human-wildlife conflict.
 
-Source:
-CWS Wild Seve information
+Source: CWS Wild Seve information
 
 ## 2. Case-Insensitive Search
 
-Query:
-WILD SEVE
+Query: WILD SEVE
 
 Expected Result:
 The system should return the same approved information.
 
-## 3. Unknown Search
+## 3. Wildlife Conservation Search
 
-Query:
-Unknown topic
+Query: Wildlife conservation
+
+Expected Result:
+Return matching information from approved documents only, with its source.
+
+## 4. Unknown Search
+
+Query: Unknown topic
 
 Expected Result:
 No approved information found.
 
-Source:
-None
+Source: None
 
-## 4. Unapproved Documents
+## 5. Unapproved Documents
 
 Expected Result:
-The system must not return information from unapproved documents.
+The system must not return information from pending or unapproved documents.
 
-## 5. Source Verification
+## 6. Source Verification
 
 Expected Result:
 Every returned fact must include its approved source.
 
 ## Approval Rule
 
-Only approved documents can be used as sources for fact lookup.
+Only documents explicitly marked as "approved" can be used as sources for fact lookup.
 
-Unapproved or unsupported information must never be presented as verified facts.
-**
+Unapproved, pending, or unsupported information must never be presented as verified facts.

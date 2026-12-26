@@ -1,21 +1,56 @@
-approved_documents = {
-    "wild seve": {
-        "answer": "Wild Seve is a CWS initiative supporting communities affected by human-wildlife conflict.",
-        "source": "CWS Wild Seve information"
-    }
-}
 
-def fact_lookup(query):
-    query = query.lower()
+import re
 
-    for key, value in approved_documents.items():
-        if key in query:
-            return {
-                "answer": value["answer"],
-                "source": value["source"]
-            }
+
+def fact_lookup(query, documents):
+    """
+    Search approved CWS documents only.
+    Each document must contain:
+    content, source, approval_status
+    """
+
+    if not query or not query.strip():
+        return {
+            "answer": "Please enter a search query.",
+            "sources": []
+        }
+
+    # Include only documents explicitly marked approved
+    approved_docs = [
+        doc for doc in documents
+        if doc.get("approval_status", "").lower() == "approved"
+        and doc.get("content")
+        and doc.get("source")
+    ]
+
+    query_words = set(re.findall(r"\w+", query.lower()))
+    results = []
+
+    for doc in approved_docs:
+        content = doc["content"]
+        content_words = set(
+            re.findall(r"\w+", content.lower())
+        )
+
+        # Match all query words
+        if query_words.issubset(content_words):
+            results.append({
+                "answer": content,
+                "source": doc["source"]
+            })
+
+    if not results:
+        return {
+            "answer": (
+                "No matching information found "
+                "in approved documents."
+            ),
+            "sources": []
+        }
 
     return {
-        "answer": "No approved information found.",
-        "source": None
+        "answer": results[0]["answer"],
+        "sources": [
+            result["source"] for result in results
+        ]
     }
