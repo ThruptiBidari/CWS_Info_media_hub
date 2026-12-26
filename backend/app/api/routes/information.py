@@ -1,4 +1,4 @@
-"""
+﻿"""
 CWS Media & Information Hub
 File: information.py
 
@@ -16,6 +16,7 @@ from app.api.dependencies import (
 )
 
 from app.services.information_service import InformationService
+from app.services.fact_lookup_service import FactLookupService
 
 
 router = APIRouter(
@@ -153,3 +154,14 @@ def get_document_versions(
         user=current_user
 
     )
+
+# FACT LOOKUP - APPROVED DOCUMENTS
+
+@router.get("/fact-lookup")
+def fact_lookup_endpoint(
+    query: str = Query(..., min_length=1),
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_active_user)
+):
+    service = FactLookupService(db)
+    return service.lookup(query)
